@@ -36,8 +36,9 @@ def optimal_size(expected_items: int, false_positive_rate: float) -> tuple[int, 
 
 class BloomFilter:
     def __init__(self, bits: int, hash_count: int) -> None:
-        if bits < 1 or hash_count < 1:
-            raise ValueError("bits and hash_count must both be >= 1")
+        for name, value in (("bits", bits), ("hash_count", hash_count)):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be an integer >= 1, got {value!r}")
         self.bits = bits
         self.hash_count = hash_count
         self.items_added = 0
