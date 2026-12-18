@@ -26,6 +26,21 @@ class OptimalSizeTest(unittest.TestCase):
 
 
 class BloomFilterTest(unittest.TestCase):
+    def test_constructor_rejects_non_integer_or_non_positive_sizes(self) -> None:
+        cases = (
+            (100, 2.5, "hash_count", 2.5),
+            (2.5, 3, "bits", 2.5),
+            (100, True, "hash_count", True),
+            (True, 3, "bits", True),
+            (100, 0, "hash_count", 0),
+        )
+        for bits, hash_count, name, value in cases:
+            with self.subTest(bits=bits, hash_count=hash_count):
+                with self.assertRaises(ValueError) as error:
+                    BloomFilter(bits, hash_count)
+                message = f"{name} must be an integer >= 1, got {value!r}"
+                self.assertEqual(str(error.exception), message)
+
     def test_an_empty_filter_contains_nothing(self) -> None:
         bloom = BloomFilter.for_capacity(100, 0.01)
         self.assertNotIn("anything", bloom)
